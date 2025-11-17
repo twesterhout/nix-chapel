@@ -34,6 +34,7 @@ let
   pycparser = python3Packages.buildPythonPackage {
     pname = "pycparser";
     version = "2.20";
+    pyproject = false;
     src = fetchFromGitHub {
       owner = "eliben";
       repo = "pycparser";
@@ -45,22 +46,20 @@ let
   pycparserext = python3Packages.buildPythonPackage {
     pname = "pycparserext";
     version = "2020.1";
+    pyproject = false;
     src = fetchFromGitHub {
       owner = "inducer";
       repo = "pycparserext";
       rev = "6b9db4a17130bd90a4c8e44d07f39ba9cc36c6d1";
       hash = "sha256-PYfYOukddeo7SN6B9GYNY2mj3S1Dhk0ONw8ycOoYPWA=";
     };
-    propagatedBuildInputs = with python3Packages; [
-      pycparser
-      ply
-    ];
+    propagatedBuildInputs = with python3Packages; [ pycparser ply ];
   };
 
   commonSettings = {
-    CHPL_GMP = "system";
+    CHPL_GMP = "none";
     CHPL_RE2 = "bundled";
-    CHPL_UNWIND = if llvmPackages.stdenv.isDarwin then "none" else "system";
+    CHPL_UNWIND = "none";
     CHPL_LAUNCHER = "none";
     CHPL_TARGET_MEM = "jemalloc";
     CHPL_TARGET_CPU = "none";
@@ -105,36 +104,26 @@ let
     "--set-default CHPL_HOME $out"
   ]
   ++ (lib.mapAttrsToList (k: v: "--set-default ${k} '${v}'") chplSettings)
-  ++ lib.optionals (!chplStdenv.isDarwin) [
-    "--prefix PKG_CONFIG_PATH : '${libunwind.dev}/lib/pkgconfig'"
-  ]);
+  ++ lib.optionals (chplSettings.CHPL_UNWIND == "system" && !chplStdenv.isDarwin) [ "--prefix PKG_CONFIG_PATH : '${libunwind.dev}/lib/pkgconfig'" ]);
 
-  compilerSpecificWrapperArgs = lib.concatStringsSep " " ([
-    "--add-flags '-L ${xz.out}/lib'"
-  ]
-  ++ lib.optionals (chplSettings.CHPL_GMP == "system") [
-    "--add-flags '-L ${gmp}/lib'"
-  ]
+  compilerSpecificWrapperArgs = lib.concatStringsSep " " ([ "--add-flags '-L ${xz.out}/lib'" ]
+  ++ lib.optionals (chplSettings.CHPL_GMP == "system") [ "--add-flags '-L ${gmp}/lib'" "--prefix PKG_CONFIG_PATH : '${gmp.dev}/lib/pkgconfig'" ]
   ++ lib.optionals (!chplStdenv.isDarwin && compiler == "llvm") [
     "--add-flags '-I ${llvmPackages.clang-unwrapped.lib}/lib/clang/${llvmPackages.clang.version}/include'"
     "--add-flags '-I ${llvmPackages.clang}/resource-root/include'"
     "--add-flags '-I ${llvmPackages.bintools.libc.dev}/include'"
   ]
-  ++ lib.optionals (!chplStdenv.isDarwin && compiler == "gnu") [
-    "--add-flags '-I ${chplStdenv.cc.libc.dev}/include'"
-  ]
-  ++ lib.optionals chplStdenv.isDarwin [
-    "--add-flags '-I ${chplStdenv.libc}/include'"
-  ]);
+  ++ lib.optionals (!chplStdenv.isDarwin && compiler == "gnu") [ "--add-flags '-I ${chplStdenv.cc.libc.dev}/include'" ]
+  ++ lib.optionals chplStdenv.isDarwin [ "--add-flags '-I ${chplStdenv.libc}/include'" ]);
 in
 chplStdenv.mkDerivation rec {
   pname = "chapel";
-  version = "2.2-pre";
+  version = "2.6";
   src = fetchFromGitHub {
     owner = "chapel-lang";
     repo = "chapel";
-    rev = "6e69df0b333740a80eeae9dbefa72df0d2225725"; # July 7 2024
-    hash = "sha256-3oIqv80g0KEpwx+10stiGtZGVldXtAxyoLlD2LJknTc=";
+    tag = "2.6.0";
+    hash = "sha256-JRYCtJ0YAXGj1Bb+cS3ZgANazhzX4g853TMREmFNDJE";
   };
 
   outputs = [ "out" "third_party" ];
@@ -222,12 +211,12 @@ chplStdenv.mkDerivation rec {
       --subst-var "shell" \
       --subst-var "out" \
       --subst-var "third_party" \
-      --replace "@removeReferencesTo@" "${removeReferencesTo}" \
-      --replace "@llvmPackages.clang@" "${llvmPackages.clang}" \
-      --replace "@llvmPackages.clang-unwrapped.lib@" "${llvmPackages.clang-unwrapped.lib}" \
-      --replace "@llvmPackages.llvm.dev@" "${llvmPackages.llvm.dev}" \
-      --replace "@llvmPackages.bintools.libc.dev@" "${llvmPackages.bintools.libc.dev}" \
-      --replace "@chplStdenv.cc.libc.dev@" "${chplStdenv.cc.libc.dev}"
+      --replace-fail "@removeReferencesTo@" "${removeReferencesTo}" \
+      --replace-fail "@llvmPackages.clang@" "${llvmPackages.clang}" \
+      --replace-fail "@llvmPackages.clang-unwrapped.lib@" "${llvmPackages.clang-unwrapped.lib}" \
+      --replace-fail "@llvmPackages.llvm.dev@" "${llvmPackages.llvm.dev}" \
+      --replace-fail "@llvmPackages.bintools.libc.dev@" "${llvmPackages.bintools.libc.dev}" \
+      --replace-fail "@chplStdenv.cc.libc.dev@" "${chplStdenv.cc.libc.dev}"
     chmod +x $out/bin/chapelFixupBinary
 
     # libChplFrontendShared.so contains a reference to lib/compiler/linux64-x86_64 in its RPATH.

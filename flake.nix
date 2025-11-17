@@ -1,13 +1,13 @@
 {
   description = "twesterhout/nix-chapel: Nixifying Chapel";
 
-  nixConfig = {
-    extra-substituters = "https://twesterhout-chapel.cachix.org";
-    extra-trusted-public-keys = "twesterhout-chapel.cachix.org-1:bs5PQPqy21+rP2KJl+O40/eFVzdsTe6m7ZTiOEE7PaI=";
-  };
+  # nixConfig = {
+  #   extra-substituters = "https://twesterhout-chapel.cachix.org";
+  #   extra-trusted-public-keys = "twesterhout-chapel.cachix.org-1:bs5PQPqy21+rP2KJl+O40/eFVzdsTe6m7ZTiOEE7PaI=";
+  # };
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
@@ -51,7 +51,7 @@
         }));
 
       chapel-overlay = final: prev: {
-        chapel = final.callPackage ./chapel.nix { };
+        chapel = final.callPackage ./chapel.nix { llvmPackages = final.llvmPackages_20; };
         chapel-gnu = final.callPackage ./chapel.nix { compiler = "gnu"; };
         chapel_2_0 = chapel-stable final "2.0.1" "sha256-BRUjWyngAg1bNXwpOFIkd/CggJKzrw9ugRwy95QHdOQ=";
         chapel_2_1 = chapel-stable final "2.1.0" "sha256-uMcaH8ruElHzUcbPSjrh/QsKr7rncGTsHVdg1mNlu5E=";
@@ -142,6 +142,7 @@
         chapel = chapel-overlay;
         # examples = examples-overlay;
       };
+      legacyPackages = flake-utils.lib.eachDefaultSystemMap (system: pkgs-for system);
 
       # devShells = flake-utils.lib.eachDefaultSystemMap
       #   (system: with (pkgs-for system);
