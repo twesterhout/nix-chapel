@@ -24,6 +24,7 @@
 , stdenv
 , which
 , xz
+, pkgsBuildHost
 , compiler ? "llvm"
 , settings ? { }
 }:
@@ -56,6 +57,9 @@ let
     propagatedBuildInputs = with python3Packages; [ pycparser ply ];
   };
 
+  targetTriple = if (stdenv.buildPlatform != stdenv.hostPlatform) then stdenv.hostPlatform.config else "";
+  targetTriplePrefix = if (stdenv.buildPlatform != stdenv.hostPlatform) then "${targetTriple}-" else "";
+
   commonSettings = {
     CHPL_GMP = "none";
     CHPL_RE2 = "bundled";
@@ -68,16 +72,18 @@ let
   };
 
   llvmSpecificSettings = {
-    CC = "${llvmPackages.clang}/bin/cc";
-    CXX = "${llvmPackages.clang}/bin/c++";
+    CC = "${pkgsBuildHost.llvmPackages.clang}/bin/${targetTriplePrefix}cc";
+    CXX = "${pkgsBuildHost.llvmPackages.clang}/bin/${targetTriplePrefix}c++";
     CHPL_LLVM = "system";
     CHPL_LLVM_SUPPORT = "system";
-    CHPL_LLVM_CONFIG = "${llvmPackages.llvm.dev}/bin/llvm-config";
+    # TODO: This is an ugly hack
+    CHPL_LLVM_CONFIG = "${pkgsBuildHost.llvmPackages.llvm.dev}/bin/llvm-config";
     CHPL_HOST_COMPILER = "llvm";
-    CHPL_HOST_CC = "${llvmPackages.clang}/bin/clang";
-    CHPL_HOST_CXX = "${llvmPackages.clang}/bin/clang++";
-    CHPL_TARGET_CC = "${llvmPackages.clang}/bin/clang";
-    CHPL_TARGET_CXX = "${llvmPackages.clang}/bin/clang++";
+    # TODO: This is an ugly hack
+    CHPL_HOST_CC = "${pkgsBuildHost.llvmPackages.clang}/bin/${targetTriplePrefix}clang";
+    CHPL_HOST_CXX = "${pkgsBuildHost.llvmPackages.clang}/bin/${targetTriplePrefix}clang++";
+    CHPL_TARGET_CC = "${pkgsBuildHost.llvmPackages.clang}/bin/${targetTriplePrefix}clang";
+    CHPL_TARGET_CXX = "${pkgsBuildHost.llvmPackages.clang}/bin/${targetTriplePrefix}clang++";
   };
 
   gnuSpecificSettings = {
@@ -168,6 +174,13 @@ chplStdenv.mkDerivation rec {
 
     substituteInPlace util/chplenv/chpl_llvm.py \
       --replace-warn 'if macro in out' 'if False'
+
+    substituteInPlace third-party/hwloc/Makefile \
+      --replace-fail --disable-rsmi "--disable-rsmi --host=${targetTriple}"
+
+    substituteInPlace third-party/libunwind/Makefile \
+      --replace-fail --disable-zlibdebuginfo "--disable-zlibdebuginfo --host=${targetTriple}"
+
     # HACK ALERT
     substituteInPlace util/buildRelease/install.sh \
       --replace-fail 'VERS=`$CHPL_HOME/bin/$CHPL_BIN_SUBDIR/chpl --version`' VERS=${version}
