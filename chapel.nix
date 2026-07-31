@@ -6,6 +6,7 @@
 , fetchFromGitHub
 , file
 , gcc
+, glibc
 , gmp
 , gnum4
 , gnumake
@@ -278,6 +279,7 @@ chplStdenv.mkDerivation rec {
     coreutils
   ] ++ lib.optionals (compiler == "llvm") [
     llvmPackages.clang
+    glibc.dev
   ] ++ lib.optionals (compiler == "gnu") [
     gcc
   ];
