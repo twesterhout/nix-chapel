@@ -206,7 +206,7 @@ chplStdenv.mkDerivation rec {
 
     ln -s $out/util/printchplenv $out/bin/
 
-    makeWrapper $out/bin/${chplPrefix}/chpl $out/bin/chpl \
+    makeWrapper $out/bin/*/chpl $out/bin/chpl \
       ${wrapperArgs} \
       ${compilerSpecificWrapperArgs}
   '' + lib.optionalString chplStdenv.isLinux ''
