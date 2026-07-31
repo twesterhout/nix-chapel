@@ -99,6 +99,15 @@ let
   };
 
   chplSettings = commonSettings // (if compiler == "llvm" then llvmSpecificSettings else gnuSpecificSettings) // settings;
+  chplSettingsOnHost = chplSettings // {
+    CC = "${llvmPackages.clang}/bin/clang";
+    CXX = "${llvmPackages.clang}/bin/clang++";
+    CHPL_LLVM_CONFIG = "${llvmPackages.llvm.dev}/bin/llvm-config";
+    CHPL_HOST_CC = "${llvmPackages.clang}/bin/clang";
+    CHPL_HOST_CXX = "${llvmPackages.clang}/bin/clang++";
+    CHPL_TARGET_CC = "${llvmPackages.clang}/bin/clang";
+    CHPL_TARGET_CXX = "${llvmPackages.clang}/bin/clang++";
+  };
   chplStdenv = if compiler == "llvm" then llvmPackages.stdenv else stdenv;
 
   chplBuildEnv = lib.concatStringsSep " " (lib.mapAttrsToList (k: v: "${k}='${v}'") chplSettings);
@@ -109,7 +118,7 @@ let
     "--prefix PATH : '${lib.makeBinPath [coreutils gnumake pkg-config python3 which]}'"
     "--set-default CHPL_HOME $out"
   ]
-  ++ (lib.mapAttrsToList (k: v: "--set-default ${k} '${v}'") chplSettings)
+  ++ (lib.mapAttrsToList (k: v: "--set-default ${k} '${v}'") chplSettingsOnHost)
   ++ lib.optionals (chplSettings.CHPL_UNWIND == "system" && !chplStdenv.isDarwin) [ "--prefix PKG_CONFIG_PATH : '${libunwind.dev}/lib/pkgconfig'" ]);
 
   compilerSpecificWrapperArgs = lib.concatStringsSep " " ([ "--add-flags '-L ${xz.out}/lib'" ]
