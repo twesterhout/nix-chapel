@@ -118,7 +118,7 @@ let
 
   wrapperArgs = lib.concatStringsSep " " ([
     "--prefix PATH : '${lib.makeBinPath [coreutils gnumake pkg-config python3 which]}'"
-    "--set-default CHPL_HOME $out"
+    "--set CHPL_HOME $out"
   ]
   ++ (lib.mapAttrsToList (k: v: "--set-default ${k} '${v}'") chplSettingsOnHost)
   ++ lib.optionals (chplSettings.CHPL_UNWIND == "system" && !chplStdenv.isDarwin) [ "--prefix PKG_CONFIG_PATH : '${libunwind.dev}/lib/pkgconfig'" ]);
