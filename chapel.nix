@@ -168,6 +168,9 @@ chplStdenv.mkDerivation rec {
 
     substituteInPlace util/chplenv/chpl_llvm.py \
       --replace-warn 'if macro in out' 'if False'
+    # HACK ALERT
+    substituteInPlace util/buildRelease/install.sh \
+      --replace-fail 'VERS=`$CHPL_HOME/bin/$CHPL_BIN_SUBDIR/chpl --version`' VERS=${version}
   '';
 
   configurePhase = ''
