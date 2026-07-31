@@ -7,7 +7,7 @@
   # };
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    nixpkgs.url = "github:nixos/nixpkgs/293d01ba488ddb4c3560ba7c8de1fbec7047f78c";
     flake-utils.url = "github:numtide/flake-utils";
   };
 
