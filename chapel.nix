@@ -25,6 +25,7 @@
 , stdenv
 , which
 , xz
+, buildPackages
 , pkgsBuildHost
 , compiler ? "llvm"
 , settings ? { }
@@ -194,6 +195,10 @@ chplStdenv.mkDerivation rec {
     # HACK ALERT
     substituteInPlace util/buildRelease/install.sh \
       --replace-fail 'VERS=`$CHPL_HOME/bin/$CHPL_BIN_SUBDIR/chpl --version`' VERS=${version}
+
+    # HACK ALERT
+    substituteInPlace runtime/etc/Makefile.include \
+      --replace-fail '$(CXX)' ${buildPackages.stdenv.cc}/bin/c++
   '';
 
   configurePhase = ''
