@@ -237,6 +237,10 @@ chplStdenv.mkDerivation rec {
     ++ lib.optionals (compiler == "llvm") [ llvmPackages.clang ]
     ++ lib.optionals chplStdenv.isLinux [ pmix rdma-core ];
 
+  depsBuildBuild = [
+    llvmPackages.bintools
+  ];
+
   nativeBuildInputs = [
     bash
     cmake
