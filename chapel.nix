@@ -118,12 +118,12 @@ let
 in
 chplStdenv.mkDerivation rec {
   pname = "chapel";
-  version = "2.6";
+  version = "2.9.0";
   src = fetchFromGitHub {
     owner = "chapel-lang";
     repo = "chapel";
-    tag = "2.6.0";
-    hash = "sha256-JRYCtJ0YAXGj1Bb+cS3ZgANazhzX4g853TMREmFNDJE";
+    tag = "2.9.0";
+    hash = "sha256-Y4cXO037HgRBaFkvFkFp+kZL7+OgQsy5gSVeAm8qOA4=";
   };
 
   outputs = [ "out" "third_party" ];
