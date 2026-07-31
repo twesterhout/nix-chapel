@@ -246,6 +246,7 @@ chplStdenv.mkDerivation rec {
     pkg-config
     python3
     which
+    coreutils
   ] ++ lib.optionals (compiler == "llvm") [
     llvmPackages.clang
   ] ++ lib.optionals (compiler == "gnu") [
