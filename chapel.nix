@@ -126,9 +126,9 @@ let
   compilerSpecificWrapperArgs = lib.concatStringsSep " " ([ "--add-flags '-L ${xz.out}/lib'" ]
   ++ lib.optionals (chplSettings.CHPL_GMP == "system") [ "--add-flags '-L ${gmp}/lib'" "--prefix PKG_CONFIG_PATH : '${gmp.dev}/lib/pkgconfig'" ]
   ++ lib.optionals (!chplStdenv.isDarwin && compiler == "llvm") [
-    "--add-flags '-I ${llvmPackages.clang-unwrapped.lib}/lib/clang/${llvmPackages.clang.version}/include'"
-    "--add-flags '-I ${llvmPackages.clang}/resource-root/include'"
-    "--add-flags '-I ${llvmPackages.bintools.libc.dev}/include'"
+    "--add-flags '--ccflags -idirafter --ccflags ${llvmPackages.clang-unwrapped.lib}/lib/clang/${llvmPackages.clang.version}/include'"
+    "--add-flags '--ccflags -idirafter --ccflags ${llvmPackages.clang}/resource-root/include'"
+    "--add-flags '--ccflags -idirafter --ccflags ${llvmPackages.bintools.libc.dev}/include'"
   ]
   ++ lib.optionals (!chplStdenv.isDarwin && compiler == "gnu") [ "--add-flags '-I ${chplStdenv.cc.libc.dev}/include'" ]
   ++ lib.optionals chplStdenv.isDarwin [ "--add-flags '-I ${chplStdenv.libc}/include'" ]);
