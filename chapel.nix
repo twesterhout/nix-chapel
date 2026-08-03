@@ -155,6 +155,13 @@ chplStdenv.mkDerivation rec {
   passthru.llvmPackages = llvmPackages;
 
   postPatch = ''
+    # We need to patch the scripts that will be installed for both the build and host systems. So, we save
+    # a copy of the scripts patched for the host sytem before patching the scripts for the
+    # build system.
+    mkdir host-patched-scripts
+    cp util/printchplenv util/config/compileline tools/c2chapel/c2chapel.py host-patched-scripts/
+    patchShebangs --host host-patched-scripts/
+
     patchShebangs --build configure
     patchShebangs --build util/printchplenv
     patchShebangs --build util/config/compileline
@@ -214,6 +221,12 @@ chplStdenv.mkDerivation rec {
   enableParallelBuilding = true;
 
   postInstall = ''
+    # The scripts that were installed were patched for the build system. We need to
+    # replace them with scripts patched for the host system.
+    cp host-patched-scripts/printchplenv $out/util/printchplenv
+    cp host-patched-scripts/compileline $out/util/config/compileline
+    cp host-patched-scripts/c2chapel.py $out/tools/c2chapel/c2chapel.py 
+
     mkdir -p $third_party
     cp -v -r $out/third-party/gasnet $third_party
     find $third_party -type d -name "include" -exec rm -r {} +
@@ -259,7 +272,7 @@ chplStdenv.mkDerivation rec {
   '';
 
   buildInputs =
-    [ llvmPackages.llvm llvmPackages.libclang.dev ]
+    [ llvmPackages.llvm llvmPackages.libclang.dev bash python3 ]
     ++ lib.optionals (chplSettings.CHPL_UNWIND == "system") [ libunwind ]
     ++ lib.optionals (chplSettings.CHPL_GMP == "system") [ gmp ]
     ++ lib.optionals (compiler == "llvm") [ llvmPackages.clang ]
