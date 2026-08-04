@@ -52,6 +52,15 @@
 
       chapel-overlay = final: prev: {
         chapel = final.callPackage ./chapel.nix { };
+        chapel_risc64_config = final.callPackage ./chapel.nix {
+          settings = {
+            CHPL_TARGET_COMPILER = "llvm";
+            CHPL_HOST_MEM = "mimalloc";
+            CHPL_TARGET_MEM = "mimalloc";
+            CHPL_TARGET_ARCH = "riscv64";
+            CHPL_TARGET_CPU = "nonesifive-u74";
+          };
+        };
         chapel-gnu = final.callPackage ./chapel.nix { compiler = "gnu"; };
         chapel_2_0 = chapel-stable final "2.0.1" "sha256-BRUjWyngAg1bNXwpOFIkd/CggJKzrw9ugRwy95QHdOQ=";
         chapel_2_1 = chapel-stable final "2.1.0" "sha256-uMcaH8ruElHzUcbPSjrh/QsKr7rncGTsHVdg1mNlu5E=";
