@@ -109,21 +109,21 @@ let
   compilerSpecificWrapperArgs = lib.concatStringsSep " " ([ "--add-flags '-L ${xz.out}/lib'" ]
   ++ lib.optionals (chplSettings.CHPL_GMP == "system") [ "--add-flags '-L ${gmp}/lib'" "--prefix PKG_CONFIG_PATH : '${gmp.dev}/lib/pkgconfig'" ]
   ++ lib.optionals (!chplStdenv.isDarwin && compiler == "llvm") [
-    "--add-flags '-I ${llvmPackages.clang-unwrapped.lib}/lib/clang/${llvmPackages.clang.version}/include'"
-    "--add-flags '-I ${llvmPackages.clang}/resource-root/include'"
-    "--add-flags '-I ${llvmPackages.bintools.libc.dev}/include'"
+    "--add-flags '--ccflags -idirafter --ccflags ${llvmPackages.clang-unwrapped.lib}/lib/clang/${lib.versions.major llvmPackages.clang.version}/include'"
+    "--add-flags '--ccflags -idirafter --ccflags ${llvmPackages.clang}/resource-root/include'"
+    "--add-flags '--ccflags -idirafter --ccflags ${llvmPackages.bintools.libc.dev}/include'"
   ]
   ++ lib.optionals (!chplStdenv.isDarwin && compiler == "gnu") [ "--add-flags '-I ${chplStdenv.cc.libc.dev}/include'" ]
   ++ lib.optionals chplStdenv.isDarwin [ "--add-flags '-I ${chplStdenv.libc}/include'" ]);
 in
 chplStdenv.mkDerivation rec {
   pname = "chapel";
-  version = "2.6";
+  version = "2.9.0";
   src = fetchFromGitHub {
     owner = "chapel-lang";
     repo = "chapel";
-    tag = "2.6.0";
-    hash = "sha256-JRYCtJ0YAXGj1Bb+cS3ZgANazhzX4g853TMREmFNDJE";
+    tag = "2.9.0";
+    hash = "sha256-Y4cXO037HgRBaFkvFkFp+kZL7+OgQsy5gSVeAm8qOA4=";
   };
 
   outputs = [ "out" "third_party" ];
